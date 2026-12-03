@@ -1,0 +1,14 @@
+{
+  "name": "SAARAH ZOO",
+  "short_name": "SAARAH ZOO",
+  "description": "Explore. Care. Discover. A 3D wildlife park simulator.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#1d3a22",
+  "theme_color": "#1d3a22",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
