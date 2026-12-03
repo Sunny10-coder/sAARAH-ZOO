@@ -1,0 +1,41 @@
+name: Zoo build and gameplay checks
+on:
+  push:
+    branches: [v0.2-immersive-wildlife]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: zoo-check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run test:unit
+      - run: npm run build
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - name: Print gameplay results
+        if: always()
+        run: |
+          if test -f docs/test-report.md; then cat docs/test-report.md; fi
+  asset-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run assets:install
+      - run: npm run build
+      - run: cat public/assets/wildlife-inventory.json
