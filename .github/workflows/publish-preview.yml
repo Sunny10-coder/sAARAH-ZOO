@@ -1,0 +1,51 @@
+name: Publish SAARAH ZOO preview
+on:
+  push:
+    branches: [v0.2-immersive-wildlife]
+    paths-ignore:
+      - 'docs/**'
+      - '*.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: saarah-zoo-pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Verify production entry and local wildlife
+        run: |
+          test -s dist/index.html
+          test -s dist/assets/elephant.glb
+          test -s dist/assets/giraffe.glb
+          test -s dist/assets/zebra.glb
+          test -s dist/assets/rhino.glb
+          test -s dist/assets/lion.glb
+          test -s dist/precache-manifest.js
+          touch dist/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+          retention-days: 1
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish browser preview
+        id: deployment
+        uses: actions/deploy-pages@v4
