@@ -1,1 +1,33 @@
-{}
+{
+  "elephant": {
+    "file": "elephant.glb",
+    "license": "CC-BY-4.0",
+    "source": "https://vinish.dev/free-3d-models/wildlife",
+    "scale": 1
+  },
+  "giraffe": {
+    "file": "giraffe.glb",
+    "license": "CC-BY-4.0",
+    "source": "https://vinish.dev/free-3d-models/wildlife",
+    "scale": 1
+  },
+  "zebra": {
+    "file": "zebra.glb",
+    "license": "CC-BY-4.0",
+    "source": "https://vinish.dev/free-3d-models/wildlife",
+    "scale": 1
+  },
+  "rhino": {
+    "file": "rhino.glb",
+    "license": "CC-BY-4.0",
+    "source": "https://vinish.dev/free-3d-models/wildlife",
+    "scale": 1
+  },
+  "lion": {
+    "file": "lion.glb",
+    "license": "CC-BY-4.0",
+    "source": "https://vinish.dev/free-3d-models/wildlife",
+    "scale": 1,
+    "adultMaleOnly": true
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "author": "vinish.dev",
+  "source": "https://vinish.dev/free-3d-models/wildlife",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "files": [
+    {
+      "species": "elephant",
+      "url": "https://models.vinish.dev/wildlife/elephant.glb",
+      "bytes": 728852,
+      "sha256": "80b9b95eb6fe02681b47275a8c66294b235dea32d6e9fdac058e315efca9b4ce",
+      "animations": [
+        "Idle",
+        "Walk",
+        "Run"
+      ]
+    },
+    {
+      "species": "giraffe",
+      "url": "https://models.vinish.dev/wildlife/giraffe.glb",
+      "bytes": 491420,
+      "sha256": "ab9db93c6eb1dbb18788c2516260c13d3ba47aab709adf3a74115fae030802f9",
+      "animations": [
+        "Idle",
+        "Walk",
+        "Run"
+      ]
+    },
+    {
+      "species": "zebra",
+      "url": "https://models.vinish.dev/wildlife/zebra.glb",
+      "bytes": 447224,
+      "sha256": "b733453100fa69afbb60ee38681de529ff0e4374be7f322445ff04e394688932",
+      "animations": [
+        "Idle",
+        "Walk",
+        "Run"
+      ]
+    },
+    {
+      "species": "rhino",
+      "url": "https://models.vinish.dev/wildlife/rhino.glb",
+      "bytes": 732892,
+      "sha256": "2c1c2a893aebc187022faf51cbd5f323282bda5403d2261bf659a95043ef7865",
+      "animations": [
+        "Idle",
+        "Walk",
+        "Run"
+      ]
+    },
+    {
+      "species": "lion",
+      "url": "https://models.vinish.dev/wildlife/lion.glb",
+      "bytes": 1731920,
+      "sha256": "01d2048b6e24f6ac900357d4afee5497d7df4f9d0fc141dffd8c7ab07f8753e0",
+      "animations": [
+        "Idle",
+        "Walk",
+        "Run"
+      ]
+    }
+  ]
+}
