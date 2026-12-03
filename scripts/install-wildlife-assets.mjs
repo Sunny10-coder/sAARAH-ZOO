@@ -6,7 +6,15 @@ import path from 'node:path';
 const dir = fileURLToPath(new URL('../public/assets/', import.meta.url));
 const source = 'https://vinish.dev/free-3d-models/wildlife';
 const base = 'https://models.vinish.dev/wildlife/';
-const species = ['elephant', 'giraffe', 'zebra', 'rhino', 'lion'];
+// Pinned to the five GLBs downloaded and validated by GitHub CI on 2026-12-03.
+const expected = {
+  elephant: '80b9b95eb6fe02681b47275a8c66294b235dea32d6e9fdac058e315efca9b4ce',
+  giraffe: 'ab9db93c6eb1dbb18788c2516260c13d3ba47aab709adf3a74115fae030802f9',
+  zebra: 'b733453100fa69afbb60ee38681de529ff0e4374be7f322445ff04e394688932',
+  rhino: '2c1c2a893aebc187022faf51cbd5f323282bda5403d2261bf659a95043ef7865',
+  lion: '01d2048b6e24f6ac900357d4afee5497d7df4f9d0fc141dffd8c7ab07f8753e0',
+};
+const species = Object.keys(expected);
 await mkdir(dir, { recursive: true });
 const manifestPath = path.join(dir, 'manifest.json');
 const oldManifest = JSON.parse(await readFile(manifestPath, 'utf8'));
@@ -25,6 +33,7 @@ for (const id of species) {
   if (!gltf.meshes?.length || !gltf.animations?.length) throw Error(`${id}: missing mesh or animation clips`);
   if ([...(gltf.buffers ?? []), ...(gltf.images ?? [])].some(x => x.uri && !x.uri.startsWith('data:'))) throw Error(`${id}: external dependencies not allowed`);
   const sha256 = createHash('sha256').update(data).digest('hex');
+  if (sha256 !== expected[id]) throw Error(`${id}: SHA-256 mismatch; verify the source and license before updating the pin`);
   const dest = path.join(dir, file);
   await writeFile(dest + '.tmp', data);
   await rename(dest + '.tmp', dest);

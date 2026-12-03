@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -19,23 +19,36 @@ jobs:
           node-version: '22'
       - run: npm ci
       - run: npm run test:unit
+      - run: npm run assets:install
       - run: npm run build
       - run: npm install --no-save --package-lock=false playwright@1.56.1
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
-      - name: Print gameplay results
+      - name: Run gameplay tests
+        run: |
+          rm -f docs/test-report.md
+          npm run test:e2e
+      - name: Print fresh gameplay results
         if: always()
         run: |
           if test -f docs/test-report.md; then cat docs/test-report.md; fi
-  asset-validation:
-    runs-on: ubuntu-latest
+  vendor-wildlife:
+    if: github.ref == 'refs/heads/v0.2-immersive-wildlife'
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm ci
-      - run: npm run assets:install
-      - run: npm run build
-      - run: cat public/assets/wildlife-inventory.json
+      - name: Download verified CC-BY wildlife
+        run: node scripts/install-wildlife-assets.mjs
+      - name: Commit licensed local assets if changed
+        run: |
+          git add public/assets/elephant.glb public/assets/giraffe.glb public/assets/zebra.glb public/assets/rhino.glb public/assets/lion.glb public/assets/manifest.json public/assets/wildlife-inventory.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Vendor verified CC BY animated wildlife assets'
+          git push origin HEAD:refs/heads/v0.2-immersive-wildlife
