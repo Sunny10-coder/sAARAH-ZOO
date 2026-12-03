@@ -29,7 +29,12 @@ export class Input {
       if (act) { this.pressedQ.add(act); if (e.code === 'Space' || e.code === 'F1') e.preventDefault(); }
     });
     window.addEventListener('keyup', (e) => this.held.delete(e.code));
-    window.addEventListener('blur', () => this.held.clear());
+    const reset = (): void => {
+      this.held.clear(); this.pressedQ.clear(); this.lookDX = 0; this.lookDY = 0;
+      this.wheel = 0; this.joy = { x: 0, y: 0 }; this.touchRun = false;
+    };
+    window.addEventListener('blur', reset);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });
     canvas.addEventListener('mousemove', (e) => {
       if (this.pointerLocked) { this.lookDX += e.movementX; this.lookDY += e.movementY; }
     });

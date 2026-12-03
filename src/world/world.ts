@@ -327,6 +327,22 @@ export class World {
     r.material = roof;
     r.parent = node;
     [walls, r].forEach((mm) => { this.addCaster(mm); mm.receiveShadows = true; });
+    // Decorative facade stays inside the existing building footprint/collision.
+    const detail = (suffix: string, width: number, height: number, depth: number, px: number, py: number, pz: number, material: StandardMaterial): void => {
+      const part = MeshBuilder.CreateBox(`${name}-${suffix}`, { width, height, depth }, s);
+      part.parent = node; part.position.set(px, py, pz); part.material = material;
+      part.isPickable = false; part.receiveShadows = true;
+    };
+    if (w >= 4 && h >= 2.2) {
+      const front = -d / 2 - 0.025;
+      detail('door', Math.min(1.35, w * 0.25), h * 0.72, 0.08, 0, h * 0.36, front, this.mats.darkWood);
+      [-1, 1].forEach((side) => {
+        const wx = side * w * 0.28;
+        detail(`window-${side}`, Math.min(1.6, w * 0.21), h * 0.35, 0.06, wx, h * 0.57, front, this.mats.darkWood);
+        detail(`window-cross-${side}`, 0.07, h * 0.35, 0.08, wx, h * 0.57, front - 0.025, this.mats.white);
+      });
+      detail('base-trim', w, 0.18, 0.1, 0, 0.14, front, this.mats.stone);
+    }
     this.colliders.addBox(x, z, w, d, rot, name);
     return node;
   }

@@ -7,6 +7,7 @@ import {
 import { AudioSys } from './audio/audio';
 import { BuildSystem, type BuildKind } from './build/build';
 import { QUALITY, type Quality } from './core/quality';
+import { nextResolutionScale } from './core/resolution';
 import { loadSettings, saveSettings, type Settings } from './core/settings';
 import { tryUpgradeModel } from './core/assets';
 import { Input, mountTouchControls } from './player/input';
@@ -95,6 +96,7 @@ export class Game {
   private focusInteract: Interactable | null = null;
   private fps = 60;
   private dynScale: number;
+  private resolutionTimer = 0;
   private hudTimer = 0;
   private autosaveTimer = 0;
   private staffTimer = 0;
@@ -185,7 +187,7 @@ export class Game {
     v.meshes.forEach((m) => this.world.addCaster(m));
     const e = { s, v, acc: 0 };
     this.animals.set(s.id, e);
-    void tryUpgradeModel(this.scene, s, v);
+    void tryUpgradeModel(this.scene, s, v, this.world.addCaster);
     return e;
   }
 
@@ -327,7 +329,7 @@ export class Game {
     this.updateAudio(dt, daylight);
     this.hudTimer -= dt;
     if (this.hudTimer <= 0) { this.hudTimer = 0.12; this.updateHud(); }
-    this.dynamicResolution();
+    this.dynamicResolution(dt);
     this.autosaveTimer += dt;
     if (this.autosaveTimer > 180) { this.autosaveTimer = 0; void this.save('auto', true); }
     if (this.settings.parentalMinutes > 0 && this.sessionSeconds > this.settings.parentalMinutes * 60) {
@@ -1127,12 +1129,17 @@ export class Game {
     this.audio.update(dt, { daylight, raining, waterfall: { x: POI.waterfall.x, y: 3, z: POI.waterfall.z }, engineSpeed: this.inVehicle ? this.jeep.state.speed : null, muted: document.hidden });
   }
 
-  private dynamicResolution(): void {
-    if (!this.quality.dynamicResolution) return;
+  private dynamicResolution(dt: number): void {
+    if (!this.quality.dynamicResolution || document.hidden) return;
+    this.resolutionTimer += dt;
+    if (this.resolutionTimer < 1) return;
+    this.resolutionTimer = 0;
     const target = this.isTouch() ? 30 : 55;
-    if (this.fps < target - 6 && this.dynScale < this.quality.scaling + 1) this.dynScale += 0.02;
-    else if (this.fps > target + 12 && this.dynScale > this.quality.scaling) this.dynScale -= 0.01;
-    if (Math.abs(this.engine.getHardwareScalingLevel() - this.dynScale) > 0.05) this.engine.setHardwareScalingLevel(this.dynScale);
+    const next = nextResolutionScale(this.dynScale, this.quality.scaling, this.fps, target);
+    if (Math.abs(next - this.dynScale) > 0.01) {
+      this.dynScale = next;
+      this.engine.setHardwareScalingLevel(next);
+    }
   }
 
   // ------------------------------------------------------------ panels

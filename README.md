@@ -121,3 +121,7 @@ src/game.ts   orchestrator; src/main.ts boots the engine
 tests/        unit (Vitest) and e2e (Playwright) suites
 docs/         test report and in-engine screenshots
 ```
+
+## v0.2 wildlife upgrade preview
+
+This branch improves the original procedural wildlife, facial details, elephant trunk/ear motion, building facades, mobile resolution stability and the offline service-worker precache. The original 9 species and 3 missions are retained. Optional animated safari models can be installed locally using `npm run assets:install`, then `npm run build`. This is explicit, free and requires network access only during asset acquisition; the production build serves the local models. Models are optional and do not replace injury/feeding/sleep poses without corresponding animation clips. See `ASSET_LICENSES.md`. No deployment is performed. The build and tests on this branch must be run before release; the existing screenshots and test report are for v0.1.

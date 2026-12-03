@@ -483,6 +483,21 @@ async function run() {
     });
     await m.ctx.close();
 
+    // Normal production URL (not ?test=1): exercise the service worker.
+    const offlineContext = await browser.newContext({ viewport: { width: 960, height: 540 } });
+    const offlinePage = await offlineContext.newPage();
+    use(offlinePage);
+    await test('Production PWA reloads offline after installation', async () => {
+      await offlinePage.goto(BASE);
+      await offlinePage.waitForSelector('[data-testid="menu-newAdventure"]', { timeout: 90000 });
+      await offlinePage.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 60000 });
+      await offlineContext.setOffline(true);
+      await offlinePage.reload();
+      await offlinePage.waitForSelector('[data-testid="menu-newAdventure"]', { timeout: 90000 });
+      return 'main menu restored from offline precache';
+    });
+    await offlineContext.close();
+
     await test('No uncaught page errors across all sessions', async () => {
       const real = pageErrors.filter((e) => !/does-not-exist\.glb|Failed to load resource/.test(e));
       expect(real.length === 0, real.slice(0, 3).join(' | '));

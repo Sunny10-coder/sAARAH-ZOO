@@ -40,7 +40,7 @@ export class Hud {
           <div class="logo"><span class="logo-top">SAARAH</span><span class="logo-zoo">ZOO<span class="paw">🐾</span></span></div>
           <div class="tagline" data-i18n="tagline"></div>
           <div class="menu-buttons"></div>
-          <div class="menu-foot">v0.1 vertical slice · <a href="#" data-act="credits">Credits &amp; licences</a></div>
+          <div class="menu-foot">v0.2 wildlife preview · <a href="#" data-act="credits">Credits &amp; licences</a></div>
         </div>
       </div>
       <div id="hud" class="hidden" data-testid="hud">
@@ -298,7 +298,7 @@ export class Hud {
     this.modal(`<h2>Credits &amp; licences</h2>
       <p>SAARAH ZOO is built with <b>Babylon.js</b> (Apache-2.0) and Vite (MIT).</p>
       <p>All 3D models, textures and sounds in this build are generated procedurally in code by the project. The animal models are
-      <b>temporary placeholders</b> and do not yet meet the final visual target — see <code>ASSET_LICENSES.md</code>.</p>`);
+      <b>temporary placeholders</b> unless optional local wildlife models are installed. Optional animated wildlife: vinish.dev, CC BY 4.0 (<a href="https://vinish.dev/free-3d-models/wildlife" target="_blank" rel="noopener noreferrer">source</a>). See <code>ASSET_LICENSES.md</code>.</p>`);
     $('#modal').classList.remove('hidden');
   }
 

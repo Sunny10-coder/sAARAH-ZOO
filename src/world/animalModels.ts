@@ -126,9 +126,22 @@ function buildQuad(scene: Scene, a: AnimalState, spec: QuadSpec): AnimalView {
   headNode.position.y = spec.neckLen;
   headNode.rotation.x = Math.PI / 2 - spec.neckTilt - 0.15;
   const [hl, hh, hw] = spec.head;
-  const skull = add(MeshBuilder.CreateSphere('skull', { diameter: 1, segments: 10 }, scene), headNode, headMat);
+  const skull = add(MeshBuilder.CreateSphere('skull', { diameter: 1, segments: 16 }, scene), headNode, headMat);
   skull.scaling.set(hw, hh, hl);
   skull.position.z = hl * 0.3;
+  const ears: Mesh[] = [];
+  const trunkJoints: TransformNode[] = [];
+  const headRest = headNode.rotation.x;
+  // Rounded muzzle, nostrils and eye highlights make silhouettes readable close up.
+  if (a.species !== 'elephant') {
+    const muzzle = add(MeshBuilder.CreateSphere('muzzle', { diameter: 1, segments: 12 }, scene), headNode, headMat);
+    muzzle.scaling.set(hw * 0.72, hh * 0.56, hl * 0.5);
+    muzzle.position.set(0, -hh * 0.13, hl * 0.69);
+    [-1, 1].forEach((side) => {
+      const nostril = add(MeshBuilder.CreateSphere('nostril', { diameter: Math.max(0.015, hw * 0.12), segments: 6 }, scene), headNode, dark);
+      nostril.position.set(side * hw * 0.17, -hh * 0.02, hl * 0.9);
+    });
+  }
   [-1, 1].forEach((side) => {
     const eye = add(MeshBuilder.CreateSphere('eye', { diameter: Math.max(0.04, hh * 0.16), segments: 6 }, scene), headNode, dark);
     eye.position.set(side * hw * 0.42, hh * 0.18, hl * 0.42);
@@ -137,6 +150,7 @@ function buildQuad(scene: Scene, a: AnimalState, spec: QuadSpec): AnimalView {
     if (a.species === 'elephant') ear.position.set(side * hw * 0.55, 0, -hl * 0.05);
     else ear.position.set(side * hw * 0.4, hh * 0.55, -hl * 0.05);
     ear.rotation.z = side * (a.species === 'elephant' ? 0.1 : 0.5);
+    ears.push(ear);
   });
   const ex = spec.extras;
   if (ex.includes('trunk')) {
@@ -146,6 +160,7 @@ function buildQuad(scene: Scene, a: AnimalState, spec: QuadSpec): AnimalView {
       seg.parent = parent;
       seg.position.set(0, i === 0 ? -hh * 0.15 : -0.55, i === 0 ? hl * 0.7 : 0);
       seg.rotation.x = 0.35;
+      trunkJoints.push(seg);
       const c = add(MeshBuilder.CreateCylinder('trunkSeg', { height: 0.6, diameterTop: d * 0.85, diameterBottom: d, tessellation: 8 }, scene), seg, coat);
       c.position.y = -0.28;
       parent = seg;
@@ -205,6 +220,7 @@ function buildQuad(scene: Scene, a: AnimalState, spec: QuadSpec): AnimalView {
   }
 
   let phase = Math.random() * 10;
+  let idlePhase = phase;
   let lie = 0;
   const baseNeck = spec.neckTilt;
   const view: AnimalView = {
@@ -213,6 +229,7 @@ function buildQuad(scene: Scene, a: AnimalState, spec: QuadSpec): AnimalView {
       const k = bodyScale(s);
       root.scaling.setAll(k);
       const moving = s.speed > 0.05;
+      idlePhase += dt;
       const stride = Math.min(1, s.speed / 2);
       phase += dt * (moving ? (2.2 + s.speed * 2.2) / Math.max(0.5, legLen) : 0);
       const swing = Math.sin(phase) * (0.25 + stride * 0.35);
@@ -227,7 +244,16 @@ function buildQuad(scene: Scene, a: AnimalState, spec: QuadSpec): AnimalView {
       const lowered = PACE_EAT.has(s.action) && !moving ? 1 : 0;
       const targetNeck = baseNeck + lowered * (a.species === 'giraffe' ? 0.9 : 1.1) - (lie > 0.5 ? 0.2 : 0);
       neckPivot.rotation.x += (targetNeck - neckPivot.rotation.x) * Math.min(1, dt * 3);
-      tailPivot.rotation.z = Math.sin(performance.now() * 0.003 + phase) * 0.35;
+      tailPivot.rotation.z = Math.sin(idlePhase * 2 + phase) * (sleeping ? 0.04 : 0.35);
+      headNode.rotation.x = headRest + (lowered ? Math.sin(idlePhase * 4) * 0.07 : Math.sin(idlePhase * 1.2) * 0.045);
+      ears.forEach((ear, i) => {
+        const side = i === 0 ? -1 : 1;
+        ear.rotation.y = side * Math.sin(idlePhase * (a.species === 'elephant' ? 2.6 : 1.7) + i) * (sleeping ? 0.025 : a.species === 'elephant' ? 0.26 : 0.13);
+      });
+      trunkJoints.forEach((joint, i) => {
+        const reach = lowered ? (s.action === 'drink' ? -0.08 : 0.7) : 0.35;
+        joint.rotation.x += (reach + Math.sin(idlePhase * 2 - i * 0.6) * (sleeping ? 0.04 : 0.13) - joint.rotation.x) * Math.min(1, dt * 4);
+      });
       bandage.setEnabled(s.injured);
     },
     setVisible(v) { root.setEnabled(v); },
@@ -249,11 +275,18 @@ function buildRabbit(scene: Scene, a: AnimalState): AnimalView {
   torso.position.y = 0.13;
   const head = mk(MeshBuilder.CreateSphere('head', { diameter: 0.17, segments: 8 }, scene), fur, body);
   head.position.set(0, 0.25, 0.15);
+  const eyeMat = plain(scene, 'am-rabbit-eye', [0.08, 0.055, 0.035]);
+  const noseMat = plain(scene, 'am-rabbit-nose', [0.58, 0.27, 0.29]);
+  mk(MeshBuilder.CreateSphere('nose', { diameter: 0.035, segments: 8 }, scene), noseMat, body).position.set(0, 0.23, 0.228);
   [-1, 1].forEach((s) => {
+    mk(MeshBuilder.CreateSphere('eye', { diameter: 0.032, segments: 8 }, scene), eyeMat, body).position.set(s * 0.067, 0.27, 0.19);
     const ear = mk(MeshBuilder.CreateSphere('ear', { diameter: 1, segments: 6 }, scene), fur, body);
     ear.scaling.set(0.04, 0.16, 0.025);
     ear.position.set(s * 0.04, 0.38, 0.12);
     ear.rotation.z = s * 0.15;
+    const inner = mk(MeshBuilder.CreateSphere('inner-ear', { diameter: 1, segments: 6 }, scene), noseMat, ear);
+    inner.scaling.set(0.56, 0.72, 0.18);
+    inner.position.z = 0.45;
   });
   mk(MeshBuilder.CreateSphere('tail', { diameter: 0.07, segments: 5 }, scene), white, body).position.set(0, 0.16, -0.17);
   let phase = Math.random() * 6;
@@ -286,6 +319,13 @@ function buildDuck(scene: Scene, a: AnimalState): AnimalView {
   head.position.set(0, 0.38, 0.14);
   const bill = mk(MeshBuilder.CreateBox('bill', { width: 0.06, height: 0.025, depth: 0.09 }, scene), orange, body);
   bill.position.set(0, 0.37, 0.23);
+  const eyeMat = plain(scene, 'am-duck-eye', [0.07, 0.055, 0.035]);
+  [-1, 1].forEach((side) => {
+    mk(MeshBuilder.CreateSphere('eye', { diameter: 0.025, segments: 6 }, scene), eyeMat, head).position.set(side * 0.058, 0.018, 0.035);
+    const wing = mk(MeshBuilder.CreateSphere('wing', { diameter: 1, segments: 10 }, scene), feathers, body);
+    wing.scaling.set(0.075, 0.13, 0.25);
+    wing.position.set(side * 0.095, 0.22, -0.015);
+  });
   const legs = [-1, 1].map((s) => {
     const l = mk(MeshBuilder.CreateCylinder('leg', { height: 0.12, diameter: 0.025 }, scene), orange, body);
     l.position.set(s * 0.05, 0.06, 0);

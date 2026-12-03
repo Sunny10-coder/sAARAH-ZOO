@@ -35,3 +35,7 @@ These placeholders do **not** meet the final visual target in the concept images
 | Asset | Source URL | Author | Licence | Verified on | Attribution |
 |-------|-----------|--------|---------|-------------|-------------|
 | — none yet — | | | | | |
+
+## Optional v0.2 wildlife model pack
+
+The explicit `npm run assets:install` command obtains five animated GLB models (African elephant, giraffe, zebra, rhinoceros and adult male lion) from [vinish.dev Wildlife](https://vinish.dev/free-3d-models/wildlife), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). License and published model listings reviewed 2026-12-03. Credit: **Animated wildlife models by vinish.dev — CC BY 4.0**. The game credits include this attribution. Models are not downloaded by default, not yet checked in, and not used for female lions or injured animals. Importer records source URLs, file checksums and clip names in `public/assets/wildlife-inventory.json`. Actual downloaded binaries and animations require verification before calling them shipped. No third-party paid assets or APIs.

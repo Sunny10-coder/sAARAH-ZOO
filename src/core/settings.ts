@@ -1,5 +1,5 @@
 // Player settings persisted in localStorage (small, synchronous; saves use IndexedDB).
-import { defaultQuality, type QualityId } from './quality';
+import { defaultQuality, QUALITY, type QualityId } from './quality';
 
 export interface Settings {
   quality: QualityId;
@@ -35,7 +35,21 @@ export const defaultSettings = (): Settings => ({
 export function loadSettings(): Settings {
   try {
     const raw = localStorage.getItem(KEY);
-    return raw ? { ...defaultSettings(), ...(JSON.parse(raw) as Partial<Settings>) } : defaultSettings();
+    const defaults = defaultSettings();
+    if (!raw) return defaults;
+    const s = { ...defaults, ...(JSON.parse(raw) as Partial<Settings>) };
+    const bounded = (v: number, fallback: number, min: number, max: number): number =>
+      Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback;
+    return {
+      quality: Object.hasOwn(QUALITY, s.quality) ? s.quality : defaults.quality,
+      lang: s.lang === 'ml' ? 'ml' : 'en',
+      volume: bounded(s.volume, defaults.volume, 0, 1),
+      sensitivity: bounded(s.sensitivity, defaults.sensitivity, 0.1, 4),
+      invertY: s.invertY === true, narration: s.narration !== false, showFps: s.showFps === true,
+      parentalMinutes: bounded(s.parentalMinutes, 0, 0, 180),
+      renderer: s.renderer === 'webgpu' ? 'webgpu' : 'webgl',
+      timeScale: bounded(s.timeScale, 1, 1, 10),
+    };
   } catch {
     return defaultSettings();
   }

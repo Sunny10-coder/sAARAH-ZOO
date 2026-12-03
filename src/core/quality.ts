@@ -20,6 +20,6 @@ export const QUALITY: Record<QualityId, Quality> = {
   ultra: { id: 'ultra', scaling: 1 / Math.min(2, Math.max(1, globalThis.devicePixelRatio ?? 1)), terrainSubdiv: 260, shadows: true, shadowSize: 4096, grass: 6000, treeDensity: 1.25, rainParticles: 7000, animalDrawDistance: 320, dynamicResolution: false },
 };
 export const defaultQuality = (): QualityId => {
-  const mobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+  const mobile = /Android|iPhone|iPad|Mobile/i.test(globalThis.navigator?.userAgent ?? '');
   return mobile ? 'low' : 'high';
 };
