@@ -25,6 +25,7 @@ import { getLang, setLang, t } from './ui/i18n';
 import { buildAnimalView, buildRanger, type AnimalView } from './world/animalModels';
 import { walkHeight, terrainHeight } from './world/terrain';
 import { World, type Weather } from './world/world';
+import { Crowd } from './world/crowd';
 
 export type Mode = 'adventure' | 'explore' | 'build' | 'rescue' | 'kids';
 type View = 'third' | 'first' | 'photo' | 'build' | 'follow' | 'animal';
@@ -64,6 +65,7 @@ export class Game {
   readonly scene: Scene;
   readonly camera: FreeCamera;
   readonly world: World;
+  private readonly crowd: Crowd;
   readonly input: Input;
   readonly audio = new AudioSys();
   readonly hud: Hud;
@@ -125,6 +127,7 @@ export class Game {
     this.camera.fov = 0.9;
     this.camera.inputs.clear();
     this.world = new World(this.scene, this.quality);
+    this.crowd = new Crowd(this.scene, this.quality);
     this.input = new Input(canvas);
     this.hud = new Hud(uiHost);
     this.hud.onSelectItem = (): void => undefined;
@@ -322,6 +325,7 @@ export class Game {
     };
     viewUpdate[this.view](dt);
     this.simulate(dt, gameMinutes);
+    this.crowd.update(dt, this.economy, this.camera.position, true);
     this.findInteractable();
     const focus = this.inVehicle ? this.jeep.root.position : new Vector3(this.player.x, this.player.y, this.player.z);
     const { daylight } = this.world.update(dt, this.hours(), focus);
@@ -351,6 +355,7 @@ export class Game {
     this.camera.position.set(c.x + Math.cos(this.menuAngle) * 55, terrainHeight(c.x, c.z) + 14, c.z + Math.sin(this.menuAngle) * 55 - 10);
     this.camera.setTarget(c);
     this.simulate(dt, dt);
+    this.crowd.update(dt, this.economy, this.camera.position, false);
     this.world.update(dt, MENU_HOUR, c);
   }
 
